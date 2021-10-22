@@ -16,6 +16,7 @@
 #include "qcom_system_heap.h"
 #include "qcom_carveout_heap.h"
 #include "qcom_secure_system_heap.h"
+#include "qcom_bitstream_contig_heap.h"
 #include "qcom_dma_heap_priv.h"
 #include "qcom_system_movable_heap.h"
 
@@ -78,6 +79,8 @@ static int qcom_dma_heap_probe(struct platform_device *pdev)
 			pr_info("%s: DMA-BUF Heap: Created %s\n", __func__,
 				heap_data->name);
 	}
+
+	qcom_add_bitstream_contig_heap("system-secure");
 
 	free_pdata(heaps);
 
