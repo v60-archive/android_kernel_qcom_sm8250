@@ -398,7 +398,7 @@ int _rpmh_flush(struct rpmh_ctrlr *ctrlr, int ch)
 
 	if (!ctrlr->dirty) {
 		pr_debug("Skipping flush, TCS has latest data.\n");
-		return ret;
+		goto write_next_wakeup;
 	}
 
 	/* Invalidate the TCSes first to avoid stale data */
@@ -407,7 +407,7 @@ int _rpmh_flush(struct rpmh_ctrlr *ctrlr, int ch)
 	/* First flush the cached batch requests */
 	ret = flush_batch(ctrlr, ch);
 	if (ret)
-		return ret;
+		goto exit;
 
 	for (i = 0; i < ctrlr->non_batch_cache_idx; i++) {
 		p = &ctrlr->non_batch_cache[i];
@@ -419,15 +419,18 @@ int _rpmh_flush(struct rpmh_ctrlr *ctrlr, int ch)
 		ret = send_single(ctrlr, RPMH_SLEEP_STATE, p->addr,
 				  p->sleep_val, ch);
 		if (ret)
-			return ret;
+			goto exit;
 		ret = send_single(ctrlr, RPMH_WAKE_ONLY_STATE, p->addr,
 				  p->wake_val, ch);
 		if (ret)
-			return ret;
+			goto exit;
 	}
 
 	ctrlr->dirty = false;
 
+write_next_wakeup:
+	rpmh_rsc_write_next_wakeup(ctrlr_to_drv(ctrlr));
+exit:
 	return ret;
 }
 
