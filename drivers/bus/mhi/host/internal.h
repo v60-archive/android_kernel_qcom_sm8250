@@ -243,6 +243,9 @@ struct mhi_chan {
 	bool offload_ch;
 	bool pre_alloc;
 	bool wake_capable;
+
+	/* stats */
+	u32 mode_change;
 };
 
 /* Default MHI timeout */
