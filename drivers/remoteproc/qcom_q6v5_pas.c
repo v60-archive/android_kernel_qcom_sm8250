@@ -806,7 +806,7 @@ static int adsp_start(struct rproc *rproc)
 		}
 	}
 
-	if (!timeout_disabled) {
+	if (!timeout_disabled && adsp->q6v5.ready_irq != -ENXIO) {
 		ret = qcom_q6v5_wait_for_start(&adsp->q6v5, msecs_to_jiffies(5000));
 		if (rproc->recovery_disabled && ret)
 			panic("Panicking, remoteproc %s failed to bootup.\n", adsp->rproc->name);
@@ -1370,7 +1370,7 @@ begin_attach:
 		goto disable_regs;
 	}
 
-	if (!timeout_disabled) {
+	if (!timeout_disabled && adsp->q6v5.ready_irq != -ENXIO) {
 		ret = qcom_q6v5_wait_for_start(&adsp->q6v5, msecs_to_jiffies(5000));
 		if (rproc->recovery_disabled && ret) {
 			panic("Panicking, remoteproc %s failed to bootup.\n", adsp->rproc->name);
@@ -2173,6 +2173,15 @@ static const struct adsp_data kona_slpi_resource = {
 	.sysmon_name = "slpi",
 	.qmp_name = "slpi",
 	.ssctl_id = 0x16,
+};
+
+static const struct adsp_data kona_npu_resource = {
+	.firmware_name = "npu.mdt",
+	.pas_id = 23,
+	.has_aggre2_clk = false,
+	.ssr_name = "npu",
+	.sysmon_name = "npu",
+	.ssctl_id = -EINVAL,
 };
 
 static const struct adsp_data sm8250_adsp_resource = {
@@ -3211,6 +3220,7 @@ static const struct of_device_id adsp_of_match[] = {
 	{ .compatible = "qcom,kona-adsp-pas", .data = &kona_adsp_resource},
 	{ .compatible = "qcom,kona-cdsp-pas", .data = &kona_cdsp_resource},
 	{ .compatible = "qcom,kona-slpi-pas", .data = &kona_slpi_resource},
+	{ .compatible = "qcom,kona-npu-pas", .data = &kona_npu_resource},
 	{ .compatible = "qcom,sm8250-adsp-pas", .data = &sm8250_adsp_resource},
 	{ .compatible = "qcom,sm8250-cdsp-pas", .data = &sm8250_cdsp_resource},
 	{ .compatible = "qcom,sm8250-slpi-pas", .data = &sm8250_slpi_resource},
