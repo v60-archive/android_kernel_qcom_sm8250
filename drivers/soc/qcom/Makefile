@@ -128,3 +128,4 @@ obj-$(CONFIG_MSM_BAM_DMUX) += bam_dmux.o
 obj-$(CONFIG_QCOM_SC_TCM_MEM) += sc_tcm.o
 obj-$(CONFIG_SENSORS_SSC) += sensors_ssc.o
 obj-y += spu_qti/
+obj-$(CONFIG_QCOM_CX_IPEAK) += cx_ipeak.o
