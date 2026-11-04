@@ -603,6 +603,16 @@ config LONTIUM_LT7911UXC
 	  over the camera CCI bus and notifies userspace via uevents.
 
 source "drivers/misc/rtimd-i2c/Kconfig"
+config DW7800_HAPTICS
+	tristate "Dongwoon DW7800 haptic driver"
+	depends on I2C
+	help
+	  Driver for the Dongwoon DW7800 I2C haptic driver IC. Vibration
+	  samples are streamed through the TouchSense /dev/tspdrv interface.
+
+	  To compile this driver as a module, choose M here: the module
+	  will be called dw7800.
+
 source "drivers/misc/c2port/Kconfig"
 source "drivers/misc/eeprom/Kconfig"
 source "drivers/misc/cb710/Kconfig"
