@@ -490,6 +490,8 @@ struct snd_pcm_substream {
 #endif /* CONFIG_SND_VERBOSE_PROCFS */
 	/* misc flags */
 	unsigned int hw_opened: 1;
+	/* QC 4.19 hostless PCM (no host buffer), see soc_new_pcm() */
+	unsigned int hw_no_buffer: 1;
 	unsigned int managed_buffer_alloc:1;
 	ANDROID_KABI_RESERVE(1);
 };
