@@ -311,6 +311,12 @@ static int vb2_fill_vb2_v4l2_buffer(struct vb2_buffer *vb, struct v4l2_buffer *b
 
 	/* Zero flags that we handle */
 	vbuf->flags = b->flags & ~V4L2_BUFFER_MASK_FLAGS;
+	/*
+	 * The msm-4.19 msm_vidc uapi has END_OF_SUBFRAME in the IN_REQUEST bit.
+	 * Queues without the Request API never use it, so pass it through.
+	 */
+	if (!q->supports_requests)
+		vbuf->flags |= b->flags & V4L2_BUF_FLAG_IN_REQUEST;
 	if (!vb->vb2_queue->copy_timestamp || V4L2_TYPE_IS_CAPTURE(b->type)) {
 		/*
 		 * Non-COPY timestamps and non-OUTPUT queues will get
@@ -550,6 +556,8 @@ static void __fill_v4l2_buffer(struct vb2_buffer *vb, void *pb)
 	 * Clear any buffer state related flags.
 	 */
 	b->flags &= ~V4L2_BUFFER_MASK_FLAGS;
+	if (!q->supports_requests)
+		b->flags |= vbuf->flags & V4L2_BUF_FLAG_IN_REQUEST;
 	b->flags |= q->timestamp_flags & V4L2_BUF_FLAG_TIMESTAMP_MASK;
 	if (!q->copy_timestamp) {
 		/*
