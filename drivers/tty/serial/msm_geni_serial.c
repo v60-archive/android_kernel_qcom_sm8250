@@ -1419,6 +1419,18 @@ static int msm_geni_serial_ioctl(struct uart_port *uport, unsigned int cmd,
 		return ret;
 
 	switch (cmd) {
+	case 0x544D:
+		cmd = MSM_GENI_SERIAL_TIOCPMGET;
+		break;
+	case 0x544E:
+		cmd = MSM_GENI_SERIAL_TIOCPMPUT;
+		break;
+	case 0x544F:
+		cmd = MSM_GENI_SERIAL_TIOCPMACT;
+		break;
+	}
+
+	switch (cmd) {
 	case MSM_GENI_SERIAL_TIOCPMGET: {
 		ret = vote_clock_on(uport);
 		break;
