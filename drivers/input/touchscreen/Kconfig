@@ -12,6 +12,7 @@ menuconfig INPUT_TOUCHSCREEN
 
 if INPUT_TOUCHSCREEN
 
+
 config TOUCHSCREEN_88PM860X
 	tristate "Marvell 88PM860x touchscreen"
 	depends on MFD_88PM860X
@@ -1248,6 +1249,17 @@ config TOUCHSCREEN_STMPE
 
 	  To compile this driver as a module, choose M here: the
 	  module will be called stmpe-ts.
+
+config TOUCHSCREEN_SW42902
+	tristate "Silicon Works SW42902 touchscreen"
+	depends on I2C
+	depends on DRM_PANEL
+	help
+	  Say Y here if you have a Silicon Works SW42902 touchscreen
+	  controller connected over I2C.
+
+	  To compile this driver as a module, choose M here: the
+	  module will be called sw42902.
 
 config TOUCHSCREEN_SUN4I
 	tristate "Allwinner sun4i resistive touchscreen controller support"
