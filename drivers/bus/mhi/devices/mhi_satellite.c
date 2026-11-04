@@ -449,6 +449,8 @@ static void mhi_sat_process_cmds(struct mhi_sat_cntrl *sat_cntrl,
 			buf->phys_addr = MHI_TRE_GET_PTR(pkt);
 			buf->len = MHI_TRE_GET_SIZE(pkt);
 			buf->is_io = MHI_TRE_IS_IO_ADDR_TYPE(pkt);
+			/* kona DSP rings are in no-map memory but never flag it */
+			buf->is_io = true;
 
 			if (buf->is_io) {
 				iova = dma_map_resource(parent_dev,
@@ -1159,6 +1161,10 @@ static const struct mhi_device_id mhi_sat_dev_match_table[] = {
 	{ .chan = "ADSP_1", .driver_data = SUBSYS_ADSP },
 	{ .chan = "ADSP_2", .driver_data = SUBSYS_ADSP },
 	{ .chan = "ADSP_3", .driver_data = SUBSYS_ADSP },
+	{ .chan = "SLPI_0", .driver_data = SUBSYS_SLPI },
+	{ .chan = "SLPI_1", .driver_data = SUBSYS_SLPI },
+	{ .chan = "SLPI_2", .driver_data = SUBSYS_SLPI },
+	{ .chan = "SLPI_3", .driver_data = SUBSYS_SLPI },
 	{},
 };
 
