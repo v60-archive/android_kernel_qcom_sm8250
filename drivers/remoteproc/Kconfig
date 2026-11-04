@@ -260,6 +260,15 @@ config QCOM_SPSS
 	  remote processor. This also supports remote processors that
 	  are booted before kernel comes up.
 
+config QCOM_SUBSYS_COMPAT
+	bool "msm-4.19 subsystem-restart userspace ABI"
+	help
+	  Provide the msm-4.19 subsystem-restart userspace ABI
+	  (/sys/bus/msm_subsys/devices/subsysN/{name,state} and
+	  /dev/subsys_<name>, where open boots and release shuts down) for
+	  remoteprocs that register with it, such as the esoc0 external
+	  modem. The 4.19-era vendor pm-service and libmdmdetect need it.
+
 config QCOM_ESOC
 	tristate "External SOCs Control"
 	help

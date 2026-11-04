@@ -7,6 +7,9 @@
 #include <linux/idr.h>
 #include <linux/slab.h>
 #include "esoc.h"
+#ifdef CONFIG_QCOM_SUBSYS_COMPAT
+#include <linux/qcom_subsys_compat.h>
+#endif
 
 static DEFINE_IDA(esoc_ida);
 
@@ -227,6 +230,12 @@ int esoc_clink_register_rproc(struct esoc_clink *esoc_clink)
 		dev_err(&esoc_clink->dev, "unable to add remoteproc\n");
 		goto remove_subdev;
 	}
+
+#ifdef CONFIG_QCOM_SUBSYS_COMPAT
+	ret = qcom_subsys_compat_add(esoc_clink->rproc, rproc_name);
+	if (ret)
+		dev_err(&esoc_clink->dev, "subsys compat failed: %d\n", ret);
+#endif
 
 	return 0;
 
