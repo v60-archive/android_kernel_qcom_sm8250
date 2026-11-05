@@ -5,6 +5,7 @@
  */
 
 #include <linux/idr.h>
+#include <linux/of.h>
 #include <linux/slab.h>
 #include "esoc.h"
 #ifdef CONFIG_QCOM_SUBSYS_COMPAT
@@ -214,7 +215,8 @@ int esoc_clink_register_rproc(struct esoc_clink *esoc_clink)
 		goto rproc_err;
 	}
 
-	esoc_clink->rproc->recovery_disabled = true;
+	esoc_clink->rproc->recovery_disabled =
+		!of_property_read_bool(esoc_clink->np, "qcom,esoc-recovery-enable");
 	esoc_clink->rproc->auto_boot = false;
 	esoc_clink->rproc_sysmon = qcom_add_sysmon_subdev(esoc_clink->rproc,
 							  esoc_clink->sysmon_name,
