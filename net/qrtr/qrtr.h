@@ -22,6 +22,9 @@ struct sk_buff;
  */
 struct qrtr_endpoint {
 	int (*xmit)(struct qrtr_endpoint *ep, struct sk_buff *skb);
+#ifdef CONFIG_QRTR_MHI_HOLD_HELLO
+	bool hold_hello;
+#endif
 	/* private: not for endpoint use */
 	struct qrtr_node *node;
 };

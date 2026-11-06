@@ -193,6 +193,9 @@ struct qrtr_node {
 	struct task_struct *task;
 	struct kthread_work read_data;
 	struct kthread_work say_hello;
+#ifdef CONFIG_QRTR_MHI_HOLD_HELLO
+	struct kthread_delayed_work hello_fallback;
+#endif
 
 	struct wakeup_source *ws;
 	void *ilc;
@@ -1383,6 +1386,16 @@ static void qrtr_hello_work(struct kthread_work *work)
  *
  * The specified endpoint must have the xmit function pointer set on call.
  */
+#ifdef CONFIG_QRTR_MHI_HOLD_HELLO
+static void qrtr_hello_fallback_work(struct kthread_work *work)
+{
+	struct qrtr_node *node = container_of(work, struct qrtr_node,
+					      hello_fallback.work);
+
+	qrtr_hello_work(&node->say_hello);
+}
+#endif
+
 int qrtr_endpoint_register(struct qrtr_endpoint *ep, unsigned int net_id,
 			   bool rt, struct qrtr_array *no_wake)
 {
@@ -1408,6 +1421,10 @@ int qrtr_endpoint_register(struct qrtr_endpoint *ep, unsigned int net_id,
 
 	kthread_init_work(&node->read_data, qrtr_node_rx_work);
 	kthread_init_work(&node->say_hello, qrtr_hello_work);
+#ifdef CONFIG_QRTR_MHI_HOLD_HELLO
+	kthread_init_delayed_work(&node->hello_fallback,
+				  qrtr_hello_fallback_work);
+#endif
 	kthread_init_worker(&node->kworker);
 	node->task = kthread_run(kthread_worker_fn, &node->kworker, "qrtr_rx");
 	if (IS_ERR(node->task)) {
@@ -1440,6 +1457,15 @@ int qrtr_endpoint_register(struct qrtr_endpoint *ep, unsigned int net_id,
 	ep->node = node;
 
 	node->ws = wakeup_source_register(NULL, "qrtr_ws");
+
+#ifdef CONFIG_QRTR_MHI_HOLD_HELLO
+	/* the nameservice sends our hello when it answers the remote's */
+	if (ep->hold_hello) {
+		kthread_queue_delayed_work(&node->kworker, &node->hello_fallback,
+					   msecs_to_jiffies(10000));
+		return 0;
+	}
+#endif
 
 	kthread_queue_work(&node->kworker, &node->say_hello);
 	return 0;
@@ -1518,6 +1544,10 @@ void qrtr_endpoint_unregister(struct qrtr_endpoint *ep)
 	unsigned long flags;
 	unsigned long index;
 	void __rcu **slot;
+
+#ifdef CONFIG_QRTR_MHI_HOLD_HELLO
+	kthread_cancel_delayed_work_sync(&node->hello_fallback);
+#endif
 
 	mutex_lock(&node->ep_lock);
 	node->ep = NULL;
