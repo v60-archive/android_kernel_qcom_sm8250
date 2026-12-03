@@ -1255,6 +1255,7 @@ struct msm_pcie_dev_t {
 	bool lpi_enable;
 	bool linkdown_recovery_enable;
 	bool gdsc_clk_drv_ss_nonvotable;
+	u32 slv_addr_space_size;
 	bool pcie_bdf_halt_dis;
 	uint32_t device_vendor_id;
 
@@ -6457,6 +6458,18 @@ static void msm_pcie_disable_dbi_mirroring(struct msm_pcie_dev_t *dev)
 	struct resource *atu_res = dev->res[MSM_PCIE_RES_IATU].resource;
 	u32 slv_addr_space_size = 0x80000000;
 
+	/*
+	 * Older cores (kona) decode DBI at an offset in a mirrored slave
+	 * window that starts at the PCIe AXI base; they have no ATU base
+	 * register. DT gives the window size there.
+	 */
+	if (dev->slv_addr_space_size) {
+		msm_pcie_write_reg(dev->parf, PCIE20_PARF_DBI_BASE_ADDR, 0);
+		msm_pcie_write_reg(dev->parf, PCIE20_PARF_SLV_ADDR_SPACE_SIZE,
+				   dev->slv_addr_space_size);
+		return;
+	}
+
 	/* Configure DBI base address */
 	msm_pcie_write_reg(dev->parf, PCIE20_PARF_DBI_BASE_ADDR,
 				PCIE_LOWER_ADDR(dbi_res->start));
@@ -9368,6 +9381,9 @@ static void msm_pcie_read_dt(struct msm_pcie_dev_t *pcie_dev, int rc_idx,
 	else
 		PCIE_DBG(pcie_dev, "RC%d: wr-halt-size: 0x%x.\n",
 			pcie_dev->rc_idx, pcie_dev->wr_halt_size);
+
+	of_property_read_u32(of_node, "qcom,slv-addr-space-size",
+			     &pcie_dev->slv_addr_space_size);
 
 	pcie_dev->gdsc_clk_drv_ss_nonvotable = of_property_read_bool(of_node,
 							"qcom,gdsc-clk-drv-ss-nonvotable");
