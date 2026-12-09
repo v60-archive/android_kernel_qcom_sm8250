@@ -64,6 +64,7 @@ struct qcom_sysmon {
 
 	bool ssr_ack;
 	bool shutdown_acked;
+	bool ssctl_event_legacy;
 
 	struct qmi_handle qmi;
 	struct sockaddr_qrtr ssctl;
@@ -551,10 +552,10 @@ static inline void send_event(struct qcom_sysmon *sysmon, struct qcom_sysmon *so
 
 	/* Only SSCTL version 2 supports SSR events */
 	if (sysmon->ssctl_version == 2) {
-		ret = ssctl_send_event(sysmon, source, false);
-		if (ret == QMI_RESULT_FAILURE_V01) {
-			/* Retry with older ssctl event */
-			dev_dbg(sysmon->dev, "Retrying with no trascation id request\n");
+		ret = ssctl_send_event(sysmon, source, sysmon->ssctl_event_legacy);
+		if (ret == QMI_RESULT_FAILURE_V01 && !sysmon->ssctl_event_legacy) {
+			dev_info(sysmon->dev, "using legacy EVENT_REQ\n");
+			sysmon->ssctl_event_legacy = true;
 			ret = ssctl_send_event(sysmon, source, true);
 		}
 		/* if ret !=1 we don't retry */
