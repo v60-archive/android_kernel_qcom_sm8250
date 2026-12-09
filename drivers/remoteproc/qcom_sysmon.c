@@ -572,6 +572,7 @@ static int sysmon_prepare(struct rproc_subdev *subdev)
 	struct qcom_sysmon *sysmon = container_of(subdev, struct qcom_sysmon,
 						  subdev);
 
+	reinit_completion(&sysmon->ssctl_comp);
 	trace_rproc_qcom_event(dev_name(sysmon->rproc->dev.parent), SYSMON_SUBDEV_NAME, "prepare");
 
 	mutex_lock(&sysmon->state_lock);
