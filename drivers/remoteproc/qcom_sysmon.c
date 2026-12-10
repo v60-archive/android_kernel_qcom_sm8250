@@ -730,7 +730,8 @@ struct qmi_ssctl_get_failure_reason_resp_msg {
 	struct qmi_response_type_v01 resp;
 	uint8_t error_message_valid;
 	uint32_t error_message_len;
-	char error_message[QMI_SSCTL_ERROR_MSG_LENGTH];
+	/* + 1: the decoder doesn't NUL-terminate a full-length reason */
+	char error_message[QMI_SSCTL_ERROR_MSG_LENGTH + 1];
 };
 
 static struct qmi_elem_info qmi_ssctl_get_failure_reason_req_msg_ei[] = {
