@@ -609,9 +609,10 @@ static int mhi_arch_drv_suspend(struct mhi_controller *mhi_cntrl)
 			return -EBUSY;
 		}
 
-		mhi_arch_set_bus_request(mhi_cntrl, 0);
 		bw_switched = true;
 	}
+
+	mhi_arch_set_bus_request(mhi_cntrl, 0);
 
 	ret = msm_pcie_pm_control(MSM_PCIE_DRV_SUSPEND, pci_dev->bus->number,
 				  pci_dev, NULL, mhi_cntrl->wake_set ?
@@ -619,6 +620,9 @@ static int mhi_arch_drv_suspend(struct mhi_controller *mhi_cntrl)
 
 	if (ret && bw_switched)
 		mhi_arch_pcie_scale_bw(mhi_cntrl, pci_dev, cur_link_info);
+	else if (ret)
+		mhi_arch_set_bus_request(mhi_cntrl,
+					 cur_link_info->target_link_speed);
 
 	return ret;
 }
