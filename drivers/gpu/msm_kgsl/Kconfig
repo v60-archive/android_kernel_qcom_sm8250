@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-2.0-only
+config QCOM_KGSL
+	tristate "QTI Adreno KGSL graphics driver (msm_kgsl)"
+	depends on ARCH_QCOM && m
+	depends on NVMEM_QCOM_QFPROM || QCOM_QFPROM
+	select QCOM_MDT_LOADER
+	select INTERVAL_TREE
+	select TRACE_GPU_MEM
+	help
+	  Kernel driver for the Adreno GPU (/dev/kgsl-3d0), used by the
+	  vendor GLES, Vulkan and OpenCL libraries. Built as msm_kgsl.ko from
+	  the modules repo's graphics-kernel.
