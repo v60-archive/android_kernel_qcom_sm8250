@@ -486,4 +486,18 @@ config MSM_SMD_PKT
          usersapce clients to read and write to some smd packets channel
          for MSM chipset.
 
+config MSM_ADSPRPC
+	bool "QTI FastRPC driver (built-in /dev/adsprpc-smd)"
+	depends on ARCH_QCOM && RPMSG
+	help
+	  FastRPC lets user space offload work to the ADSP, CDSP and SLPI
+	  (/dev/adsprpc-smd and friends). Built from the modules repo.
+
+config MSM_CDSP_LOADER
+	bool "QTI CDSP loader (built-in)"
+	depends on ARCH_QCOM && REMOTEPROC
+	help
+	  /sys/kernel/boot_cdsp/boot, through which vendor init boots the
+	  CDSP. Built from the modules repo.
+
 endmenu
