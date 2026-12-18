@@ -531,6 +531,13 @@ config QSEECOM
 	  /dev/qseecom for qseecomd and the keymaster HAL on targets with the
 	  legacy QSEE interface. Built from the modules repo.
 
+config QCOM_SMCINVOKE
+	bool "QTI SMCInvoke driver (built-in /dev/smcinvoke)"
+	depends on ARCH_QCOM && QTEE_SHM_BRIDGE && !QCOM_SI_CORE
+	help
+	  /dev/smcinvoke for ssgtzd and other TZ clients on targets with the
+	  legacy QSEE interface. Built from the modules repo.
+
 config QCOM_SMCI_PROXY
 	tristate "To enable smci proxy driver for kernel client"
 	depends on !QCOM_SI_CORE
