@@ -536,6 +536,20 @@ config QCOM_SMP2P_SLEEPSTATE
 	  notifications from the remote to prevent suspend on the local
 	  processor.
 
+config MSM_SPCOM
+	bool "QTI SPCOM driver (built-in)"
+	depends on ARCH_QCOM && RPMSG
+	help
+	  Character devices through which user space talks to the Secure
+	  Processor SubSystem over glink. Built from the modules repo.
+
+config MSM_SPSS_UTILS
+	bool "QTI SPSS utils driver (built-in)"
+	depends on ARCH_QCOM
+	help
+	  SPSS firmware type and IAR handling for the Secure Processor
+	  SubSystem. Built from the modules repo.
+
 config SENSORS_SSC
 	tristate "Enable Sensors Driver Support for SSC"
 	depends on REMOTEPROC
