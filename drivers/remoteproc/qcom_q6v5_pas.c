@@ -1463,7 +1463,7 @@ static int adsp_init_clock(struct qcom_adsp *adsp)
 {
 	int ret;
 
-	adsp->xo = devm_clk_get(adsp->dev, "xo");
+	adsp->xo = devm_clk_get_optional(adsp->dev, "xo");
 	if (IS_ERR(adsp->xo)) {
 		ret = PTR_ERR(adsp->xo);
 		if (ret != -EPROBE_DEFER)
@@ -1782,6 +1782,9 @@ static int adsp_setup_wakeup(struct qcom_adsp *adsp)
 		dev_err(adsp->dev, "Invalid adsp or q6v5\n");
 		return -EINVAL;
 	}
+	if (adsp->q6v5.wdog_irq < 0)
+		return 0;
+
 	ret = device_init_wakeup(adsp->dev, true);
 	if (ret) {
 		dev_err(adsp->dev, "failed to set device for wakeup\n");
