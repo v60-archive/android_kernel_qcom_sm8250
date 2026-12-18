@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: GPL-2.0-only
+config MSM_DISPLAY_QTI
+	bool "QTI SDE display driver (msm_drm), built in"
+	depends on DRM=y && ARCH_KONA && DRM_MSM=n
+	select DRM_KMS_HELPER
+	select DRM_MIPI_DSI
+	select DRM_DISPLAY_HELPER
+	select DRM_DISPLAY_DP_HELPER
+	help
+	  The SDE KMS driver (msm_drm) with the 7nm DSI/DP PLL, built from
+	  the modules repo's display-drivers. Its options come from the
+	  display-drivers target conf; the in-tree DRM_MSM would register
+	  msm_drm too, so it has to stay off.
