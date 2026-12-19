@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: GPL-2.0-only
+config QCOM_BT_POWER
+	tristate "QTI Bluetooth power driver (btpower) from the modules repo"
+	depends on ARCH_QCOM && RFKILL && m
+	depends on !MSM_BT_POWER
+	help
+	  btpower.ko from the modules repo's bt-kernel: /dev/btpower and the
+	  Bluetooth rfkill switch, which power the QCA BT chip's rails and
+	  BT_EN for the vendor Bluetooth HAL.

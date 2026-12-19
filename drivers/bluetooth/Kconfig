@@ -409,6 +409,7 @@ config MSM_BT_POWER
                 Say Y here to compile support for Bluetooth Power driver
                 into the kernel or say M to compile as a module.
 
+source "drivers/bluetooth/bt_qti/Kconfig"
 
 config BT_MTKUART
 	tristate "MediaTek HCI UART driver"
