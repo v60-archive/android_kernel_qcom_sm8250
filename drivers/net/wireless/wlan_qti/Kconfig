@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: GPL-2.0-only
+config QCOM_CNSS_WLAN
+	tristate "QTI CNSS platform and qcacld-3.0 WLAN drivers"
+	depends on ARCH_QCOM && PCI_MSM && CFG80211 && m
+	help
+	  cnss2, cnss_utils, cnss_genl, cnss_prealloc and the qcacld-3.0
+	  WLAN host driver (wlan.ko) for PCIe connected QCA chips, built
+	  from the modules repo's wlan tree. The per-SoC configs are picked
+	  from CONFIG_ARCH_*.
