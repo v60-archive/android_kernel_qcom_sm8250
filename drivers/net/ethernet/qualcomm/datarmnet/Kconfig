@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: GPL-2.0-only
+config QCOM_DATARMNET
+	tristate "QTI rmnet data driver over MHI"
+	depends on MHI_BUS && QCOM_QMI_HELPERS && !RMNET && m
+	help
+	  rmnet_core, rmnet_ctl and rmnet_mem from the modules repo, with
+	  the low-latency and control backends on MHI, for a modem that
+	  carries its data path over MHI instead of IPA.
