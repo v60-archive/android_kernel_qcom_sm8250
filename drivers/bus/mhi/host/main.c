@@ -828,15 +828,9 @@ static int parse_rsc_event(struct mhi_controller *mhi_cntrl,
 	cookie = MHI_TRE_GET_EV_COOKIE(event);
 	xfer_len = MHI_TRE_GET_EV_LEN(event);
 
-	/* Received out of bound cookie */
-	WARN_ON(cookie >= buf_ring->len);
-
-	/* received out of bound cookie */
-	if (cookie >= buf_ring->len) {
-		MHI_ERR(dev, "cookie 0x%08x bufring_len %zu", cookie, buf_ring->len);
-		MHI_ERR(dev, "Processing Event:0x%llx 0x%08x 0x%08x\n",
-			event->ptr, event->dword[0], event->dword[1]);
-		panic("invalid cookie");
+	if (WARN_ON(cookie >= buf_ring->len)) {
+		MHI_ERR(dev, "cookie 0x%08x bufring_len %zu\n", cookie, buf_ring->len);
+		return -EINVAL;
 	}
 
 	buf_info = buf_ring->base + cookie;
