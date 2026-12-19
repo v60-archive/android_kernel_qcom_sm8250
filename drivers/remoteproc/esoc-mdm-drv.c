@@ -159,6 +159,7 @@ static void mdm_handle_clink_evt(enum esoc_evt evt, struct esoc_eng *eng)
 	case ESOC_UNEXPECTED_RESET:
 		esoc_mdm_log("evt_state: ESOC_UNEXPECTED_RESET\n");
 		unexpected_state = true;
+		fallthrough;
 	case ESOC_ERR_FATAL:
 		if (!unexpected_state)
 			esoc_mdm_log("evt_state: ESOC_ERR_FATAL\n");
@@ -512,7 +513,7 @@ int esoc_ssr_probe(struct esoc_clink *esoc_clink, struct esoc_drv *drv)
 
 	data = esoc_device_get_match_data(&esoc_clink->dev);
 	if (IS_ERR(data)) {
-		dev_err(&esoc_clink->dev, "esoc match data failed: %d\n", PTR_ERR(data));
+		dev_err(&esoc_clink->dev, "esoc match data failed: %ld\n", PTR_ERR(data));
 		return PTR_ERR(data);
 	}
 
