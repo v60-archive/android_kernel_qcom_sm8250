@@ -1387,4 +1387,11 @@ config QCOM_KERNEL_BASED_RESTORE
 	  Requires hibernation support in the kernel.
 	  If not sure, say N.
 
+config MACH_LGE
+	bool "LG Electronics boards"
+	help
+	  Build the support for LG Electronics phones that lives outside
+	  their board files, such as the LG panel extensions of the
+	  display driver.
+
 endmenu
