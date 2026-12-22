@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: GPL-2.0-only
+config QCOM_ELITE_AUDIO
+	tristate "QTI Elite (APR/q6) audio drivers from the modules repo"
+	depends on ARCH_QCOM && SND_SOC && m
+	help
+	  APR, q6 DSP clients, LPASS pinctrl, SoundWire, the bolero/WCD/WSA
+	  codecs and the machine driver for ADSP firmware that speaks the
+	  Elite APR protocol, built from the modules repo's
+	  audio-kernel-elite. The per-SoC set comes from CONFIG_ARCH_*.

@@ -43,3 +43,5 @@ obj-$(CONFIG_SND_SOC_QCOM_SDW) += snd-soc-qcom-sdw.o
 
 #DSP lib
 obj-$(CONFIG_SND_SOC_QDSP6) += qdsp6/
+
+obj-$(CONFIG_QCOM_ELITE_AUDIO) += audio_qti/

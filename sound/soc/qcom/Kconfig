@@ -222,3 +222,5 @@ config SND_SOC_SC7280
 	  Say Y or M if you want to use audio device on this SoCs.
 
 endif #SND_SOC_QCOM
+
+source "sound/soc/qcom/audio_qti/Kconfig"
