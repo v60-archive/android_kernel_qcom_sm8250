@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: GPL-2.0-only
+config QCOM_KONA_VIDEO
+	tristate "QTI video codec driver for kona from the modules repo"
+	depends on ARCH_KONA && VIDEO_DEV && m
+	depends on DMABUF_HEAPS && INTERCONNECT
+	select VIDEOBUF2_CORE
+	select VIDEOBUF2_V4L2
+	select QCOM_MDT_LOADER
+	help
+	  Encoder and decoder driver for the Venus core of kona, built as
+	  msm-vidc.ko from the modules repo's video-driver-kona. It keeps the
+	  msm-4.19 codec uapi, which the newer video-driver changed.
+
+config QCOM_KONA_CVP
+	tristate "QTI computer vision processor driver for kona from the modules repo"
+	depends on ARCH_KONA && MSM_GLOBAL_SYNX && RPMSG && m
+	depends on DMABUF_HEAPS && INTERCONNECT
+	select QCOM_MDT_LOADER
+	help
+	  Driver for the CVP core of kona (/dev/cvp), built as msm-cvp.ko from
+	  the modules repo's cvp-kernel-kona. The camera uses it for motion
+	  estimation, for example in high frame rate video.
