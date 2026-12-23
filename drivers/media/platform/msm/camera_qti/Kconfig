@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-2.0-only
+config QCOM_KONA_CAMERA
+	tristate "QTI Spectra camera driver for kona from the modules repo"
+	depends on ARCH_KONA && VIDEO_DEV && I2C && SPI && m
+	depends on DMABUF_HEAPS && INTERCONNECT && QCOM_SCM
+	select VIDEO_V4L2_SUBDEV_API
+	select MEDIA_CONTROLLER
+	help
+	  Camera request manager, CPAS, ISP, ICP, JPEG, LRME, FD and sensor
+	  drivers for the Spectra 480 camera subsystem of kona, built as
+	  camera.ko from the modules repo's camera-kernel-kona. It keeps the
+	  msm-4.19 camera uapi, which the newer camera-kernel changed.
