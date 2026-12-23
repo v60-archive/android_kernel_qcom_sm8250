@@ -19,7 +19,6 @@
 #include <linux/workqueue.h>
 #include <linux/export.h>
 #include <linux/debugfs.h>
-#include <linux/dma-mapping.h>
 #include <sound/core.h>
 #include <sound/pcm.h>
 #include <sound/pcm_params.h>
@@ -1109,15 +1108,17 @@ static int __soc_pcm_hw_params(struct snd_soc_pcm_runtime *rtd,
 	if (ret < 0)
 		goto out;
 
-	/* malloc a page for hostless IO */
+	/* the fixup may have widened the format, so size it from the final params */
 	if (rtd->dai_link->no_host_mode == SND_SOC_DAI_LINK_NO_HOST) {
-		substream->dma_buffer.dev.type = SNDRV_DMA_TYPE_DEV;
-		substream->dma_buffer.dev.dev = rtd->dev;
-		substream->dma_buffer.dev.dev->coherent_dma_mask =
-					DMA_BIT_MASK(sizeof(dma_addr_t) * 8);
-		substream->dma_buffer.private_data = NULL;
+		if (substream->dma_buffer.dev.type == SNDRV_DMA_TYPE_UNKNOWN)
+			substream->dma_buffer.dev.type = SNDRV_DMA_TYPE_VMALLOC;
 
-		ret = snd_pcm_lib_malloc_pages(substream, PAGE_SIZE);
+		ret = snd_pcm_lib_malloc_pages(substream,
+				snd_pcm_format_size(params_format(params),
+						    params_buffer_size(params) *
+						    params_channels(params)));
+		if (ret > 0)
+			ret = 0;
 	}
 out:
 	if (ret < 0)
