@@ -45,7 +45,9 @@
 #define LGE_NFC_FIX
 
 #ifdef LGE_NFC_FIX
-#include <soc/qcom/lge/board_lge.h>
+/* the NFC HAL knows these values (CXDNFC_BOOTMODE_CTL) */
+#define LGE_BOOT_MODE_NORMAL 0
+#define LGE_BOOT_MODE_CHARGERLOGO 2
 #endif
 
 #ifdef LGE_NFC_FIX
@@ -129,6 +131,18 @@ struct cxd22xx_fp {
     struct cxd22xx_dev *cxd22xx_dev;
     int fd;
 };
+
+#ifdef LGE_NFC_FIX
+static int lge_get_boot_mode(void)
+{
+    const char *bootargs;
+
+    if (!of_property_read_string(of_chosen, "bootargs", &bootargs)
+        && strstr(bootargs, "androidboot.mode=charger"))
+        return LGE_BOOT_MODE_CHARGERLOGO;
+    return LGE_BOOT_MODE_NORMAL;
+}
+#endif
 
 #if defined(CONFIG_NFC_CXD22XX_RST)
 static void cxd22xx_workqueue(struct work_struct *work)
@@ -456,7 +470,7 @@ static int cxd22xx_dev_open(struct inode *inode, struct file *filp)
             cxd22xx_fp->fd = i;
             cxd22xx_fp->cxd22xx_dev = cxd22xx_dev;
             filp->private_data = cxd22xx_fp;
-        } else if (cxd22xx_fp) {
+        } else {
             devm_kfree(&cxd22xx_dev->client->dev, cxd22xx_fp);
             ret = -EMFILE;
             cxd22xx_dev->users--;
@@ -590,17 +604,9 @@ static int cxd22xx_i2c_of_request_resources(struct i2c_client *client,
     struct device_node *pp;
     int gpio;
     int r;
-    int en_gpio_ok = 0;
-    int rst_gpio_ok = 0;
-    int wake_gpio_ok = 0;
 
 #ifdef LGE_NFC_FIX
-    int irq_gpio_ok = 0;
-    int hvdd_gpio_ok = 0;
     int hvdd_gpio_value = 0;
-#ifdef CONFIG_NFC_CXD22XX_SERVICE_MODE
-    int tst1_gpio_ok = 0;
-#endif
 #endif
     pp = client->dev.of_node;
     if (!pp)
@@ -625,7 +631,6 @@ static int cxd22xx_i2c_of_request_resources(struct i2c_client *client,
         goto err_exit;
     }
     phy->nfc_en = gpio;
-    en_gpio_ok = 1;
 #endif
 
 #if defined(CONFIG_NFC_CXD22XX_RST)
@@ -650,7 +655,6 @@ static int cxd22xx_i2c_of_request_resources(struct i2c_client *client,
         r = -ENODEV;
     }
     phy->nfc_rst = gpio;
-    rst_gpio_ok = 1;
 #endif
 
     /* Get Nfc_wake from device tree */
@@ -675,7 +679,6 @@ static int cxd22xx_i2c_of_request_resources(struct i2c_client *client,
         r = -ENODEV;
         goto err_exit;
     }
-    wake_gpio_ok = 1;
 
 #ifdef LGE_NFC_FIX
     gpio = of_get_named_gpio(pp, "sony,gpio_irq", 0);
@@ -693,7 +696,6 @@ static int cxd22xx_i2c_of_request_resources(struct i2c_client *client,
         r = -ENODEV;
     }
     phy->nfc_int = gpio;
-    irq_gpio_ok = 1;
 
     gpio = of_get_named_gpio(pp, "sony,gpio_hvdd", 0);
     if (gpio < 0) {
@@ -716,7 +718,6 @@ static int cxd22xx_i2c_of_request_resources(struct i2c_client *client,
         r = -ENODEV;
     }
     phy->nfc_hvdd = gpio;
-    hvdd_gpio_ok = 1;
 #ifdef CONFIG_NFC_CXD22XX_SERVICE_MODE
     gpio = of_get_named_gpio(pp, "sony,gpio_tst1", 0);
     if (gpio < 0) {
@@ -735,7 +736,6 @@ static int cxd22xx_i2c_of_request_resources(struct i2c_client *client,
         goto err_exit;
     }
     phy->nfc_tst1 = gpio;
-    tst1_gpio_ok = 1;
 #endif
 #endif
     /* IRQ */
@@ -765,22 +765,6 @@ static int cxd22xx_i2c_of_request_resources(struct i2c_client *client,
     return 0;
 
 err_exit:
-    if (en_gpio_ok)
-        devm_gpio_free(&client->dev, phy->nfc_en);
-    if (rst_gpio_ok)
-        devm_gpio_free(&client->dev, phy->nfc_rst);
-    if (wake_gpio_ok)
-        devm_gpio_free(&client->dev, phy->nfc_wake);
-#ifdef LGE_NFC_FIX
-    if (irq_gpio_ok)
-        devm_gpio_free(&client->dev, phy->nfc_int);
-    if (hvdd_gpio_ok)
-        devm_gpio_free(&client->dev, phy->nfc_hvdd);
-#ifdef CONFIG_NFC_CXD22XX_SERVICE_MODE
-    if (tst1_gpio_ok)
-        devm_gpio_free(&client->dev, phy->nfc_tst1);
-#endif
-#endif
 #else
     r = -ENODEV;
 #endif
@@ -914,6 +898,7 @@ static int cxd22xx_probe(struct i2c_client *client,
 #if defined(CONFIG_NFC_CXD22XX_RST)
     if (init_wqueue(cxd22xx_dev) != 0) {
         dev_err(&client->dev, "init workqueue failed\n");
+        r = -ENOMEM;
         goto err_misc_register;
     }
 #endif
@@ -952,37 +937,16 @@ err_misc_register:
     mutex_destroy(&cxd22xx_dev->lock);
 
 err_exit:
-
-#if defined(CONFIG_NFC_CXD22XX_VEN)
-    devm_gpio_free(&client->dev, phy->nfc_en);
-#endif
-#if defined(CONFIG_NFC_CXD22XX_RST)
-    devm_gpio_free(&client->dev, phy->nfc_rst);
-#endif
-    devm_gpio_free(&client->dev, phy->nfc_wake);
-
     return r;
 }
 
-static int cxd22xx_remove(struct i2c_client *client)
+static void cxd22xx_remove(struct i2c_client *client)
 {
     struct cxd22xx_dev *cxd22xx_dev = i2c_get_clientdata(client);
-    struct cxd22xx_i2c_phy *phy = cxd22xx_dev->phy;
 
     misc_deregister(&cxd22xx_dev->cxd22xx_device);
     mutex_destroy(&cxd22xx_dev->rw_mutex);
     mutex_destroy(&cxd22xx_dev->lock);
-    if (phy) {
-        devm_gpio_free(&client->dev, phy->nfc_wake);
-
-#if defined(CONFIG_NFC_CXD22XX_VEN)
-        devm_gpio_free(&client->dev, phy->nfc_en);
-#endif
-#if defined(CONFIG_NFC_CXD22XX_RST)
-        devm_gpio_free(&client->dev, phy->nfc_rst);
-#endif
-    }
-    return 0;
 }
 
 #ifdef CONFIG_NFC_CXD22XX_PM
