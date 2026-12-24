@@ -71,3 +71,7 @@ source "drivers/nfc/nxp-nci/Kconfig"
 source "drivers/nfc/s3fwrn5/Kconfig"
 source "drivers/nfc/st95hf/Kconfig"
 endmenu
+
+# character device drivers, the NCI stack is in userspace
+source "drivers/nfc/cxd22xx/Kconfig"
+source "drivers/nfc/pn553/Kconfig"
