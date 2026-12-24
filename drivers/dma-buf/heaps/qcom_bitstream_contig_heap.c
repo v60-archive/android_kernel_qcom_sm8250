@@ -31,7 +31,7 @@ static struct dma_buf *bitstream_contig_heap_allocate(struct dma_heap *heap,
 
 	dmabuf = dma_heap_buffer_alloc(display_heap, len, fd_flags, heap_flags);
 	if (IS_ERR(dmabuf)) {
-		pr_err("%s: Failed to allocate from the display heap: %d\n",
+		pr_err("%s: Failed to allocate from the display heap: %ld\n",
 		       __func__, PTR_ERR(dmabuf));
 		return dmabuf;
 	}
@@ -78,7 +78,7 @@ int qcom_add_bitstream_contig_heap(char *name)
 
 	heap = dma_heap_add(&exp_info);
 	if (IS_ERR(heap)) {
-		pr_err("%s: Failed to add system-secure heap: %d\n",
+		pr_err("%s: Failed to add system-secure heap: %ld\n",
 		       __func__, PTR_ERR(heap));
 		return PTR_ERR(heap);
 	}
