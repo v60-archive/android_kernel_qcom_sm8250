@@ -293,7 +293,7 @@ static ssize_t pn547_dev_read(struct file *filp, char __user *buf,
         return -EIO;
     }
     if (copy_to_user(buf, tmp, ret)) {
-        pr_warning("%s : failed to copy to user space\n", __func__);
+        pr_warn("%s : failed to copy to user space\n", __func__);
         kfree(tmp); // [NFC-6460] WBT TD208273
         return -EFAULT;
     }
@@ -558,7 +558,8 @@ static int pn547_probe(struct i2c_client *client,
     nfc_wake_lock = wakeup_source_register(pn547_dev->pn547_device.this_device, "NFCWAKE");
     if (!nfc_wake_lock) {
         pr_err("%s : wakeup_source_register failed\n", __FILE__);
-        goto err_misc_register;
+        ret = -ENOMEM;
+        goto err_wakeup_source;
     }
 
     /* request irq.  the irq is set whenever the chip has data available
@@ -580,6 +581,9 @@ static int pn547_probe(struct i2c_client *client,
     return 0;
 
 err_request_irq_failed:
+    wakeup_source_unregister(nfc_wake_lock);
+
+err_wakeup_source:
     misc_deregister(&pn547_dev->pn547_device);
 
 err_misc_register:
@@ -602,12 +606,13 @@ err_exit:
     return ret;
 }
 
-static int pn547_remove(struct i2c_client *client)
+static void pn547_remove(struct i2c_client *client)
 {
     struct pn547_dev *pn547_dev;
 
     pn547_dev = i2c_get_clientdata(client);
     free_irq(pn547_gpio_to_irq(pn547_dev), pn547_dev);
+    wakeup_source_unregister(nfc_wake_lock);
     misc_deregister(&pn547_dev->pn547_device);
     mutex_destroy(&pn547_dev->read_mutex);
 #ifdef CONFIG_LGE_NFC_USE_PMIC
@@ -617,8 +622,6 @@ static int pn547_remove(struct i2c_client *client)
     gpio_free(pn547_dev->ven_gpio);
     gpio_free(pn547_dev->irq_gpio);
     kfree(pn547_dev);
-
-    return 0;
 }
 
 static void pn547_shutdown(struct i2c_client *client)
