@@ -41,7 +41,7 @@
 #include <linux/of.h>
 #include <linux/of_gpio.h>
 #include <linux/regulator/consumer.h>
-#include <soc/qcom/scm.h>
+#include <linux/pinctrl/consumer.h>
 
 #include <linux/pm_wakeup.h>
 
@@ -68,7 +68,7 @@ struct vreg_config {
 	int ua_load;
 };
 
-static const struct vreg_config const vreg_conf[] = {
+static const struct vreg_config vreg_conf[] = {
 	{ "vcc_spi", 3300000UL, 3300000UL, 10, },
 };
 
